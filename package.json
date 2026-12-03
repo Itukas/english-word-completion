@@ -1,0 +1,77 @@
+{
+  "name": "english-word-completion",
+  "displayName": "English Word Completion",
+  "description": "Offline English word completion with IPA and Chinese definitions.",
+  "publisher": "Itukas",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Itukas/english-word-completion.git"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "englishWordCompletion.importDictionary",
+        "title": "English Word Completion: Import Dictionary"
+      }
+    ],
+    "configuration": {
+      "title": "English Word Completion",
+      "properties": {
+        "englishWordCompletion.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "default": [
+            "plaintext",
+            "markdown"
+          ],
+          "scope": "window",
+          "description": "VS Code language IDs where English word completion is enabled. An empty list disables completion."
+        },
+        "englishWordCompletion.minPrefixLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 1,
+          "scope": "language-overridable",
+          "description": "Minimum number of characters before searching the dictionary."
+        },
+        "englishWordCompletion.maxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 20,
+          "scope": "language-overridable",
+          "description": "Maximum number of dictionary completions per query."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test test/dictionary.test.cjs",
+    "test:vscode": "npm run build && node scripts/test-vscode.cjs",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies --skip-license"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/vscode": "1.90.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.7.0",
+    "typescript": "5.9.3"
+  }
+}
