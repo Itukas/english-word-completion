@@ -4,9 +4,8 @@ VS Code 桌面扩展。在编辑器中输入英语前缀，补全菜单会显示
 
 ## 安装与使用
 
-1. 在 VS Code 的扩展面板中选择 **从 VSIX 安装**，打开构建得到的 `.vsix`。
-2. 打开命令面板，运行 **English Word Completion: Import Dictionary**，选取自己的 `merged_words.json`。导入后立即生效，并保存在 VS Code 本地扩展存储中。再次导入会替换当前词库。
-3. 在纯文本或 Markdown 文件里输入 `l`、`li` 或 `lik`。若自动建议未弹出，检查 VS Code 的 `editor.quickSuggestions`，或用 `Ctrl+Space` 手动触发。
+1. 在 VS Code 的扩展面板中选择 **从 VSIX 安装**，打开构建得到的 `.vsix`。词库随扩展安装，首次补全时自动加载。
+2. 在纯文本或 Markdown 文件里输入 `l`、`li` 或 `lik`。若自动建议未弹出，检查 VS Code 的 `editor.quickSuggestions`，或用 `Ctrl+Space` 手动触发。
 
 ## 设置
 
@@ -20,7 +19,7 @@ VS Code 桌面扩展。在编辑器中输入英语前缀，补全菜单会显示
 
 ## 词库来源
 
-扩展使用本地导入的词库。用户提供的合并词库再分发授权未能确认，仓库和 VSIX 中均无词库文件。
+扩展使用仓库根目录已上传的 `merged_words.json`，离线读取。词库原始来源的再分发授权尚未确认。
 
 ## 构建和测试
 
@@ -33,4 +32,4 @@ npm run test:vscode
 npm run package
 ```
 
-`npm run test:vscode` 默认下载 VS Code 测试宿主。可用 `VSCODE_EXECUTABLE` 指定已安装的 VS Code 可执行文件。用 `TEST_DICTIONARY` 指定要在独立测试环境中加载的本地 JSON，可额外验证实际词库。
+`npm run test:vscode` 在全新的 VS Code 用户配置中验证内置词库。可用 `VSCODE_EXECUTABLE` 指定已安装的 VS Code 可执行文件。要验证打包内容，解压 VSIX 后可运行 `npm run test:vscode -- <解压目录>/extension`。

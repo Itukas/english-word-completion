@@ -1,5 +1,3 @@
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
 import * as vscode from "vscode";
 import { boundedInteger, Dictionary, Word } from "./dictionary";
 
@@ -7,24 +5,21 @@ const settings = "englishWordCompletion";
 const tokenPattern = /[A-Za-z]+(?:['’-][A-Za-z]+)*['’-]?/g;
 
 export function activate(context: vscode.ExtensionContext): void {
-    const localFile = vscode.Uri.joinPath(context.globalStorageUri, "dictionary.json");
+    const dictionaryFile = vscode.Uri.joinPath(context.extensionUri, "merged_words.json");
     const output = vscode.window.createOutputChannel("English Word Completion");
     let dictionary: Promise<Dictionary | undefined> | undefined;
-    let importing = false;
     let registration: vscode.Disposable | undefined;
     let enabledLanguages = new Set<string>();
 
-    const load = async (uri: vscode.Uri) => {
-        const bytes = await vscode.workspace.fs.readFile(uri);
-        return Dictionary.parse(Buffer.from(bytes).toString("utf8"));
-    };
-
-    const getDictionary = () => dictionary ??= load(localFile).catch((error: unknown) => {
-        if (!(error instanceof vscode.FileSystemError && error.code === "FileNotFound")) {
-            output.appendLine(`Could not load the imported dictionary: ${String(error)}`);
+    const loadDictionary = async () => {
+        try {
+            const bytes = await vscode.workspace.fs.readFile(dictionaryFile);
+            return Dictionary.parse(Buffer.from(bytes).toString("utf8"));
+        } catch (error) {
+            output.appendLine(`Could not load merged_words.json: ${String(error)}`);
+            return undefined;
         }
-        return undefined;
-    });
+    };
 
     const provider: vscode.CompletionItemProvider = {
         async provideCompletionItems(document, position, cancellation) {
@@ -42,7 +37,7 @@ export function activate(context: vscode.ExtensionContext): void {
                 return;
             }
 
-            const index = await getDictionary();
+            const index = await (dictionary ??= loadDictionary());
             if (!index || cancellation.isCancellationRequested) {
                 return;
             }
@@ -71,39 +66,6 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration(`${settings}.languages`)) {
                 register();
-            }
-        }),
-        vscode.commands.registerCommand(`${settings}.importDictionary`, async () => {
-            if (importing) {
-                return;
-            }
-            importing = true;
-            let temporaryFile: string | undefined;
-            try {
-                const [uri] = await vscode.window.showOpenDialog({
-                    canSelectMany: false,
-                    filters: { "JSON dictionary": ["json"] },
-                    openLabel: "Import Dictionary",
-                }) ?? [];
-                if (!uri) {
-                    return;
-                }
-
-                const bytes = await vscode.workspace.fs.readFile(uri);
-                const index = Dictionary.parse(Buffer.from(bytes).toString("utf8"));
-                await mkdir(context.globalStorageUri.fsPath, { recursive: true });
-                temporaryFile = vscode.Uri.joinPath(context.globalStorageUri, `dictionary-${randomUUID()}.tmp`).fsPath;
-                await writeFile(temporaryFile, bytes);
-                await rename(temporaryFile, localFile.fsPath);
-                dictionary = Promise.resolve(index);
-                void vscode.window.showInformationMessage(`English Word Completion: Imported ${index.size.toLocaleString()} entries.`);
-            } catch (error) {
-                void vscode.window.showErrorMessage(`English Word Completion: ${String(error)}`);
-            } finally {
-                importing = false;
-                if (temporaryFile) {
-                    await rm(temporaryFile, { force: true }).catch(error => output.appendLine(String(error)));
-                }
             }
         }),
     );

@@ -3,7 +3,7 @@
   "displayName": "English Word Completion",
   "description": "Offline English word completion with IPA and Chinese definitions.",
   "publisher": "Itukas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -19,12 +19,6 @@
     "onStartupFinished"
   ],
   "contributes": {
-    "commands": [
-      {
-        "command": "englishWordCompletion.importDictionary",
-        "title": "English Word Completion: Import Dictionary"
-      }
-    ],
     "configuration": {
       "title": "English Word Completion",
       "properties": {
