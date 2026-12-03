@@ -3,7 +3,7 @@
   "displayName": "English Word Completion",
   "description": "Offline English word completion with IPA and Chinese definitions.",
   "publisher": "Itukas",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -20,7 +20,7 @@
   ],
   "contributes": {
     "configuration": {
-      "title": "English Word Completion",
+      "title": "英文单词补全",
       "properties": {
         "englishWordCompletion.languages": {
           "type": "array",
@@ -30,10 +30,11 @@
           "uniqueItems": true,
           "default": [
             "plaintext",
-            "markdown"
+            "markdown",
+            "java"
           ],
           "scope": "window",
-          "description": "VS Code language IDs where English word completion is enabled. An empty list disables completion."
+          "markdownDescription": "指定启用英文补全的 VS Code 语言 ID。默认启用纯文本（`plaintext`）、Markdown（`markdown`）和 Java（`java`）。可添加其他已注册的语言 ID，例如 `javascript`、`typescript`、`python`、`json` 或 `yaml`。自定义列表会替换默认列表，设为 `[]` 可关闭所有语言的补全。"
         },
         "englishWordCompletion.minPrefixLength": {
           "type": "integer",
@@ -41,7 +42,7 @@
           "maximum": 20,
           "default": 1,
           "scope": "language-overridable",
-          "description": "Minimum number of characters before searching the dictionary."
+          "markdownDescription": "至少输入多少个英文前缀字符后才查询词库。可设置为 1–20，默认 1。支持按语言单独设置。"
         },
         "englishWordCompletion.maxResults": {
           "type": "integer",
@@ -49,7 +50,7 @@
           "maximum": 20,
           "default": 20,
           "scope": "language-overridable",
-          "description": "Maximum number of dictionary completions per query."
+          "markdownDescription": "每次查询最多显示多少条词库建议。可设置为 1–20，默认 20。支持按语言单独设置。"
         }
       }
     }

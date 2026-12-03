@@ -5,8 +5,8 @@ function label(item) {
     return typeof item.label === "string" ? item.label : item.label.label;
 }
 
-async function complete(content, offset = content.length) {
-    const document = await vscode.workspace.openTextDocument({ language: "plaintext", content });
+async function complete(content, offset = content.length, language = "plaintext") {
+    const document = await vscode.workspace.openTextDocument({ language, content });
     const list = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider", document.uri, new vscode.Position(0, offset));
     const items = list.items.filter(item => typeof item.label === "object" && /^\d{2}$/.test(item.sortText ?? ""));
     return { items, isIncomplete: list.isIncomplete };
@@ -43,6 +43,12 @@ async function run() {
     assert.equal(like.range.inserting.start.character, 2);
     assert.equal(like.range.inserting.end.character, 5);
     assert.equal(like.range.replacing.end.character, 7);
+
+    const java = await complete("class Example { void test() { lik", undefined, "java");
+    const javaLike = java.items.find(item => label(item) === "like");
+    assert.ok(javaLike, "Java completion should work with default settings");
+    assert.match(javaLike.label.description, /laɪk/);
+    assert.match(javaLike.detail, /喜欢/);
 
     await configure("maxResults", 2);
     assert.equal((await complete("l")).items.length, 2);
